@@ -1,0 +1,97 @@
+@import "../styles/relic-tokens.css";
+@import "../styles/relic-components.css";
+
+/* Fonts come from next/font (see layout.tsx); keep the design system's fallbacks. */
+:root {
+  --font-display: var(--nf-display), "Arial Black", system-ui, sans-serif;
+  --font-serif: var(--nf-serif), Georgia, serif;
+  --font-sans: var(--nf-sans), system-ui, sans-serif;
+}
+
+* { box-sizing: border-box; }
+
+/* ── App layout on top of the Relic components ───────────────────── */
+.app-haze {
+  min-height: 100dvh;
+  display: grid;
+  place-items: center;
+  padding: var(--space-16) var(--space-6);
+}
+
+.app-stage {
+  width: 100%;
+  max-width: 880px;
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: var(--space-8);
+}
+
+.app-main { display: grid; gap: var(--space-6); min-width: 0; }
+
+.app-topbar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: var(--space-4);
+}
+
+.app-brand { font-size: 22px; line-height: 1; }
+
+.app-progress-wrap { display: grid; gap: var(--space-2); }
+
+.app-feedback {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: var(--space-4);
+  min-height: 48px;
+}
+.app-feedback__msg { margin: 0; color: var(--ink-muted); }
+.app-feedback__msg.is-correct b { color: var(--state-correct); }
+.app-feedback__msg.is-wrong b { color: var(--state-wrong); }
+
+.app-vertical { font-size: 64px; line-height: 1; align-self: center; user-select: none; }
+
+/* Results */
+.app-results { display: grid; gap: var(--space-6); justify-items: start; }
+.app-results__headline { font-size: 56px; line-height: 0.95; margin: 0; }
+.app-results__score { display: flex; align-items: baseline; gap: var(--space-3); }
+.app-results__score .numeral { font-size: 88px; font-variant-numeric: tabular-nums; }
+.app-results__line { margin: 0; color: var(--ink-muted); max-width: 40ch; }
+
+.sr-only {
+  position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px;
+  overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0;
+}
+
+/* Motion: stage content fades and rises 8px over 400ms. */
+.app-enter { animation: app-rise 400ms ease both; }
+@keyframes app-rise { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+
+.rl-answer.is-correct { animation: app-pulse 900ms ease 1; }
+@keyframes app-pulse {
+  0%, 100% { box-shadow: var(--glow-correct); }
+  50% { box-shadow: 0 0 0 1px var(--state-correct), 0 0 44px rgba(70, 217, 255, 0.6); }
+}
+.rl-answer:disabled { cursor: default; }
+.rl-btn, .rl-question__count { white-space: nowrap; }
+.rl-answer:disabled:hover { background: var(--void-800); }
+
+@media (max-width: 720px) {
+  .app-stage { grid-template-columns: 1fr; }
+  .app-vertical { display: none; }
+}
+@media (max-width: 600px) {
+  .app-haze { padding: var(--space-8) var(--space-6); }
+  .rl-stage { padding: var(--space-6) var(--space-4); }
+  .rl-question__text { font-size: 20px; line-height: 28px; }
+  .app-results__headline { font-size: 36px; }
+  .app-results__score .numeral { font-size: 64px; }
+}
+@media (max-width: 560px) {
+  .rl-answers { grid-template-columns: 1fr; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .app-enter, .rl-answer.is-correct { animation: none; }
+  .rl-btn--primary:hover { transform: none; }
+}

@@ -1,0 +1,20 @@
+import type { Metadata } from "next";
+import { Manrope, Playfair_Display, Unbounded } from "next/font/google";
+import "./globals.css";
+
+const display = Unbounded({ subsets: ["latin"], weight: ["300", "400", "500"], variable: "--nf-display" });
+const serif = Playfair_Display({ subsets: ["latin"], weight: ["400", "600"], style: ["italic"], variable: "--nf-serif" });
+const sans = Manrope({ subsets: ["latin"], weight: ["400", "500", "600", "700"], variable: "--nf-sans" });
+
+export const metadata: Metadata = {
+  title: "Relic — Video Games Trivia",
+  description: "Five questions about video games. Pick your answer, see if you were right.",
+};
+
+export default function RootLayout({ children }: { children: React.ReactNode }) {
+  return (
+    <html lang="en" className={`${display.variable} ${serif.variable} ${sans.variable}`}>
+      <body>{children}</body>
+    </html>
+  );
+}
