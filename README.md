@@ -4,7 +4,8 @@
 
 A trivia game for the **Entertainment: Video Games** category, built with Next.js (App Router), TypeScript and three.js, styled with the Relic design system.
 
-- Start page with the game's name and a Start button
+- Start page with the game's name, a player name field (required, remembered in the browser) and a Start button
+- Your name labels the score chip and the results screen
 - 10 easy questions per game, loaded live from [Open Trivia DB](https://opentdb.com) (category 15, Entertainment: Video Games, ~400 easy questions)
 - 4 answers each, shuffled into a new order every game
 - "Question 2 of 5" so you always know where you are
@@ -27,7 +28,9 @@ Open http://localhost:3000.
 | Path | What |
 | --- | --- |
 | `app/TriviaGame.tsx` | Game state and screen flow (start → play → results) |
-| `components/StartScreen.tsx` | Title screen with the Start button |
+| `components/StartScreen.tsx` | Title screen with the name field and Start button |
+| `components/PlayerNameField.tsx` | Player name input (Relic Input) with its error line |
+| `lib/usePlayerName.ts` | Remembers the player's name in `localStorage` |
 | `components/GameArt.tsx` | Lazy-loads the 3D scene (browser only) |
 | `components/three/Scene3D.tsx` | three.js scene: display plinth, studio lights and shadows, drag/tap/keyboard interaction |
 | `components/three/models.ts` | The 3D models: controller, aluminium T block, CRT TV playing Pong, crown, arcade joystick, trophy |

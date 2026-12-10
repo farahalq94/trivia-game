@@ -59,7 +59,23 @@
 .app-start__title { font-size: 88px; line-height: 0.95; letter-spacing: -0.01em; margin: var(--space-2) 0 0; }
 .app-start__tagline { margin: 0; color: var(--ink); }
 .app-start__intro { margin: 0; color: var(--ink-muted); max-width: 38ch; }
-.app-start__go { margin-top: var(--space-4); }
+.app-start__go { flex: none; }
+.app-start__form {
+  display: flex; align-items: center; gap: var(--space-6);
+  margin-top: var(--space-2); width: 100%;
+}
+
+/* Player name field (Relic Input) */
+.app-name { display: grid; gap: var(--space-2); flex: 1; min-width: 0; max-width: 300px; }
+.app-name__label { color: var(--ink-muted); }
+.app-name__field { padding-right: var(--space-4); }
+.app-name__field input { height: 100%; padding: 0; }
+.app-name__field input:focus-visible { outline: none; }
+.app-name__field:focus-within { outline: 2px solid var(--focus-ring); outline-offset: 3px; }
+.app-name .rl-field-hint { margin-top: 0; }
+
+/* Player name inside the score chip */
+.app-score__player { max-width: 14ch; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--ink); }
 .app-start__art { height: 440px; }
 .app-start__status { margin: 0; min-height: 18px; color: var(--ink-muted); }
 .rl-burst:disabled { cursor: progress; transform: none; }
@@ -143,7 +159,10 @@
   .app-results__headline { font-size: 36px; }
   .app-results__score .numeral { font-size: 64px; }
   .app-start__title { font-size: 48px; }
-  .app-start__go { justify-self: center; }
+  .app-start__form { flex-direction: column; align-items: stretch; gap: var(--space-4); }
+  .app-name { max-width: none; }
+  .app-start__go { align-self: center; }
+  .app-score__player { max-width: 9ch; }
 }
 @media (max-width: 560px) {
   .rl-answers { grid-template-columns: 1fr; }

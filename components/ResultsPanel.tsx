@@ -2,6 +2,7 @@ import { Attribution } from "./Attribution";
 import { Button } from "./Button";
 
 type ResultsPanelProps = {
+  player: string;
   category: string;
   score: number;
   correct: number;
@@ -21,10 +22,12 @@ function verdict(correct: number, total: number) {
 }
 
 /** End-of-round screen: final score and a Play again button. */
-export function ResultsPanel({ category, score, correct, total, source, loading, onPlayAgain }: ResultsPanelProps) {
+export function ResultsPanel({ player, category, score, correct, total, source, loading, onPlayAgain }: ResultsPanelProps) {
   return (
     <section className="app-results app-enter" aria-labelledby="results-title">
-      <div className="rl-label">Round complete · {category}</div>
+      <div className="rl-label">
+        Round complete · {category} · {player}
+      </div>
       <h1 id="results-title" className="rl-chrome app-results__headline">
         Final score
       </h1>

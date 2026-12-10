@@ -11,6 +11,7 @@ import { Stage } from "@/components/Stage";
 import { StartScreen } from "@/components/StartScreen";
 import { CATEGORY, GAME_NAME, POINTS_PER_CORRECT, QUESTIONS_PER_GAME, type TriviaQuestion } from "@/data/videoGameQuestions";
 import { shuffleUnlike } from "@/lib/shuffle";
+import { usePlayerName } from "@/lib/usePlayerName";
 import { useQuestionSource, type QuestionBatch } from "@/lib/useQuestionSource";
 
 type Phase = "start" | "playing" | "done";
@@ -20,6 +21,8 @@ const DIFFICULTY_LABEL = { easy: "Easy", medium: "Medium", hard: "Hard" } as con
 
 export default function TriviaGame() {
   const { takeBatch } = useQuestionSource();
+  const [playerName, setPlayerName] = usePlayerName();
+  const player = playerName.trim() || "Player 1";
   const [phase, setPhase] = useState<Phase>("start");
   const [loading, setLoading] = useState(false);
   const [source, setSource] = useState<QuestionBatch["source"]>("api");
@@ -68,6 +71,8 @@ export default function TriviaGame() {
           gameName={GAME_NAME}
           category={CATEGORY.label}
           questionCount={QUESTIONS_PER_GAME}
+          playerName={playerName}
+          onPlayerNameChange={setPlayerName}
           loading={loading}
           onStart={startGame}
         />
@@ -79,6 +84,7 @@ export default function TriviaGame() {
     <header className="app-topbar">
       <span className="rl-chrome app-brand">{GAME_NAME}</span>
       <ScoreChip
+        player={player}
         score={score}
         streak={streak}
         delta={phase === "playing" && answers[index] !== undefined && isCorrect(index) ? POINTS_PER_CORRECT : null}
@@ -92,6 +98,7 @@ export default function TriviaGame() {
         {topbar}
         <Progress results={results} label={`All ${total} questions answered`} />
         <ResultsPanel
+          player={player}
           category={CATEGORY.name}
           score={score}
           correct={correctCount}
