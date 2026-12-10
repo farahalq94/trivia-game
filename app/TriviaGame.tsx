@@ -9,34 +9,45 @@ import { ResultsPanel } from "@/components/ResultsPanel";
 import { ScoreChip } from "@/components/ScoreChip";
 import { Stage } from "@/components/Stage";
 import { StartScreen } from "@/components/StartScreen";
-import { CATEGORY, GAME_NAME, POINTS_PER_CORRECT, VIDEO_GAME_QUESTIONS as QUESTIONS } from "@/data/videoGameQuestions";
+import { CATEGORY, GAME_NAME, POINTS_PER_CORRECT, QUESTIONS_PER_GAME, type TriviaQuestion } from "@/data/videoGameQuestions";
 import { shuffleUnlike } from "@/lib/shuffle";
+import { useQuestionSource, type QuestionBatch } from "@/lib/useQuestionSource";
 
 type Phase = "start" | "playing" | "done";
-type RoundQuestion = (typeof QUESTIONS)[number] & { options: string[]; correctIndex: number };
+type RoundQuestion = TriviaQuestion & { options: string[]; correctIndex: number };
+
+const DIFFICULTY_LABEL = { easy: "Easy", medium: "Medium", hard: "Hard" } as const;
 
 export default function TriviaGame() {
+  const { takeBatch } = useQuestionSource();
   const [phase, setPhase] = useState<Phase>("start");
+  const [loading, setLoading] = useState(false);
+  const [source, setSource] = useState<QuestionBatch["source"]>("api");
   const [round, setRound] = useState<RoundQuestion[]>([]);
   const [index, setIndex] = useState(0);
   // answers[i] = option index the player picked for question i
   const [answers, setAnswers] = useState<number[]>([]);
-  // Answer orders from the last game, so the next game is always different.
-  const lastOrders = useRef<string[][]>([]);
+  // Last answer order per question text, so a repeated question is never shown the same way twice.
+  const lastOrders = useRef(new Map<string, string[]>());
 
-  const startGame = () => {
-    const next = QUESTIONS.map((q, qi) => {
-      const options = shuffleUnlike([q.answer, ...q.wrong], lastOrders.current[qi]);
+  const startGame = async () => {
+    if (loading) return;
+    setLoading(true);
+    const batch = await takeBatch();
+    const next = batch.questions.map((q) => {
+      const options = shuffleUnlike([q.answer, ...q.wrong], lastOrders.current.get(q.question));
+      lastOrders.current.set(q.question, options);
       return { ...q, options, correctIndex: options.indexOf(q.answer) };
     });
-    lastOrders.current = next.map((q) => q.options);
+    setSource(batch.source);
     setRound(next);
     setIndex(0);
     setAnswers([]);
     setPhase("playing");
+    setLoading(false);
   };
 
-  const total = QUESTIONS.length;
+  const total = round.length || QUESTIONS_PER_GAME;
   const isCorrect = (qi: number) => answers[qi] === round[qi]?.correctIndex;
   const correctCount = answers.filter((_, qi) => isCorrect(qi)).length;
   const score = correctCount * POINTS_PER_CORRECT;
@@ -44,7 +55,7 @@ export default function TriviaGame() {
   let streak = 0;
   for (let qi = answers.length - 1; qi >= 0 && isCorrect(qi); qi--) streak++;
 
-  const results: RoundResult[] = QUESTIONS.map((_, qi) => {
+  const results: RoundResult[] = Array.from({ length: total }, (_, qi) => {
     if (qi < answers.length) return isCorrect(qi) ? "correct" : "wrong";
     if (qi === index && phase === "playing") return "current";
     return "upcoming";
@@ -53,7 +64,13 @@ export default function TriviaGame() {
   if (phase === "start") {
     return (
       <Stage>
-        <StartScreen gameName={GAME_NAME} category={CATEGORY.label} questionCount={total} onStart={startGame} />
+        <StartScreen
+          gameName={GAME_NAME}
+          category={CATEGORY.label}
+          questionCount={QUESTIONS_PER_GAME}
+          loading={loading}
+          onStart={startGame}
+        />
       </Stage>
     );
   }
@@ -74,7 +91,15 @@ export default function TriviaGame() {
       <Stage aside={<GameArt model="trophy" label="3D trophy" />} verticalWord="Respawn">
         {topbar}
         <Progress results={results} label={`All ${total} questions answered`} />
-        <ResultsPanel category={CATEGORY.name} score={score} correct={correctCount} total={total} onPlayAgain={startGame} />
+        <ResultsPanel
+          category={CATEGORY.name}
+          score={score}
+          correct={correctCount}
+          total={total}
+          source={source}
+          loading={loading}
+          onPlayAgain={startGame}
+        />
       </Stage>
     );
   }
@@ -84,6 +109,7 @@ export default function TriviaGame() {
   const revealed = picked !== null;
   const gotIt = revealed && picked === current.correctIndex;
   const isLast = index === total - 1;
+  const tag = current.difficulty ? `${CATEGORY.label} · ${DIFFICULTY_LABEL[current.difficulty]}` : CATEGORY.label;
 
   const pick = (i: number) => {
     if (revealed) return;
@@ -102,7 +128,7 @@ export default function TriviaGame() {
 
       <div key={index} className="app-enter app-play">
         <QuestionCard
-          category={CATEGORY.label}
+          category={tag}
           accent={CATEGORY.accent}
           question={current.question}
           options={current.options}

@@ -1,3 +1,4 @@
+import { Attribution } from "./Attribution";
 import { Button } from "./Button";
 
 type ResultsPanelProps = {
@@ -5,6 +6,10 @@ type ResultsPanelProps = {
   score: number;
   correct: number;
   total: number;
+  /** Where this round's questions came from. */
+  source: "api" | "fallback";
+  /** True while the next round's questions are still loading. */
+  loading: boolean;
   onPlayAgain: () => void;
 };
 
@@ -16,7 +21,7 @@ function verdict(correct: number, total: number) {
 }
 
 /** End-of-round screen: final score and a Play again button. */
-export function ResultsPanel({ category, score, correct, total, onPlayAgain }: ResultsPanelProps) {
+export function ResultsPanel({ category, score, correct, total, source, loading, onPlayAgain }: ResultsPanelProps) {
   return (
     <section className="app-results app-enter" aria-labelledby="results-title">
       <div className="rl-label">Round complete · {category}</div>
@@ -30,9 +35,10 @@ export function ResultsPanel({ category, score, correct, total, onPlayAgain }: R
         </span>
       </div>
       <p className="body app-results__line">{verdict(correct, total)}</p>
-      <Button onClick={onPlayAgain} autoFocus>
-        Play again
+      <Button onClick={onPlayAgain} autoFocus disabled={loading} aria-busy={loading}>
+        {loading ? "Loading…" : "Play again"}
       </Button>
+      <Attribution source={source} />
     </section>
   );
 }

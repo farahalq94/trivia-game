@@ -39,7 +39,7 @@ export function QuestionCard({ category, accent, question, options, correctIndex
       <div className="rl-answers">
         {options.map((option, i) => (
           <AnswerButton
-            key={option}
+            key={i}
             letter={LETTERS[i]}
             text={option}
             state={stateFor(i)}
