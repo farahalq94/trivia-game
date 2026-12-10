@@ -7,8 +7,8 @@ const serif = Playfair_Display({ subsets: ["latin"], weight: ["400", "600"], sty
 const sans = Manrope({ subsets: ["latin"], weight: ["400", "500", "600", "700"], variable: "--nf-sans" });
 
 export const metadata: Metadata = {
-  title: "Relic — Video Games Trivia",
-  description: "Five questions about video games. Pick your answer, see if you were right.",
+  title: "Respawn — Video Games Trivia",
+  description: "Respawn: five video game trivia questions with interactive 3D art.",
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {

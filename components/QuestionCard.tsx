@@ -6,8 +6,6 @@ type QuestionCardProps = {
   category: string;
   /** CSS colour for the category dot, e.g. "var(--neon-magenta)". */
   accent: string;
-  number: number;
-  total: number;
   question: string;
   options: string[];
   correctIndex: number;
@@ -16,25 +14,14 @@ type QuestionCardProps = {
   onPick: (index: number) => void;
 };
 
-const pad = (n: number) => String(n).padStart(2, "0");
-
-/** The play surface: category tag, counter, the question and four answers. */
-export function QuestionCard({
-  category,
-  accent,
-  number,
-  total,
-  question,
-  options,
-  correctIndex,
-  pickedIndex,
-  onPick,
-}: QuestionCardProps) {
+/** The play surface: category tag, the question and four answers. */
+export function QuestionCard({ category, accent, question, options, correctIndex, pickedIndex, onPick }: QuestionCardProps) {
   const revealed = pickedIndex !== null;
+  const gotIt = pickedIndex === correctIndex;
 
   const stateFor = (i: number): AnswerState => {
     if (!revealed) return "idle";
-    if (i === correctIndex) return "correct";
+    if (i === correctIndex) return gotIt ? "correct" : "revealed";
     if (i === pickedIndex) return "wrong";
     return "dimmed";
   };
@@ -44,9 +31,6 @@ export function QuestionCard({
       <div className="rl-question__head">
         <span className="rl-label rl-tag" style={{ ["--tag" as string]: accent }}>
           {category}
-        </span>
-        <span className="rl-question__count" aria-label={`Question ${number} of ${total}`}>
-          <b>{pad(number)}</b> / {pad(total)}
         </span>
       </div>
       <h2 id="question-text" className="rl-question__text">
