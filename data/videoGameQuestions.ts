@@ -13,7 +13,9 @@ export type TriviaQuestion = {
 };
 
 export const GAME_NAME = "Arcade Quiz";
-export const QUESTIONS_PER_GAME = 5;
+export const QUESTIONS_PER_GAME = 10;
+/** Open Trivia DB difficulty filter: "easy", "medium", "hard" or null for any. */
+export const QUESTION_DIFFICULTY: Difficulty | null = "easy";
 export const POINTS_PER_CORRECT = 100;
 
 export const CATEGORY = {
@@ -45,7 +47,7 @@ export const FALLBACK_QUESTIONS: TriviaQuestion[] = [
     question: "What year was the original Pong arcade game released?",
     answer: "1972",
     wrong: ["1980", "1965", "1977"],
-    difficulty: "medium",
+    difficulty: "easy",
     art: { model: "crt", label: "3D retro CRT television playing Pong" },
   },
   {
@@ -61,5 +63,40 @@ export const FALLBACK_QUESTIONS: TriviaQuestion[] = [
     wrong: ["New Player Challenge", "Next power-up count", "Network play client"],
     difficulty: "easy",
     art: { model: "joystick", label: "3D arcade joystick and buttons" },
+  },
+  {
+    question: "Which plumber is Nintendo’s best-known mascot?",
+    answer: "Mario",
+    wrong: ["Luigi", "Wario", "Toad"],
+    difficulty: "easy",
+    art: { model: "joystick", label: "3D arcade joystick and buttons" },
+  },
+  {
+    question: "What colour is Sonic the Hedgehog?",
+    answer: "Blue",
+    wrong: ["Red", "Green", "Yellow"],
+    difficulty: "easy",
+    art: { model: "crt", label: "3D retro CRT television playing Pong" },
+  },
+  {
+    question: "Which game is about mining and building with blocks?",
+    answer: "Minecraft",
+    wrong: ["Terraria", "Fortnite", "Roblox"],
+    difficulty: "easy",
+    art: { model: "tetromino", label: "3D aluminium T block" },
+  },
+  {
+    question: "Which princess does Mario usually set out to rescue?",
+    answer: "Princess Peach",
+    wrong: ["Princess Zelda", "Princess Daisy", "Rosalina"],
+    difficulty: "easy",
+    art: { model: "crown", label: "3D jewelled crown" },
+  },
+  {
+    question: "Which company makes the Xbox?",
+    answer: "Microsoft",
+    wrong: ["Sony", "Nintendo", "Sega"],
+    difficulty: "easy",
+    art: { model: "controller", label: "3D game controller" },
   },
 ];

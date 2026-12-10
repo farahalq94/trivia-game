@@ -5,7 +5,7 @@
 A trivia game for the **Entertainment: Video Games** category, built with Next.js (App Router), TypeScript and three.js, styled with the Relic design system.
 
 - Start page with the game's name and a Start button
-- 5 questions per game, loaded live from [Open Trivia DB](https://opentdb.com) (category 15, Entertainment: Video Games, ~1,200 questions)
+- 10 easy questions per game, loaded live from [Open Trivia DB](https://opentdb.com) (category 15, Entertainment: Video Games, ~400 easy questions)
 - 4 answers each, shuffled into a new order every game
 - "Question 2 of 5" so you always know where you are
 - Every tap shows right or wrong straight away (colour + ✓/✕ + the word); after a wrong pick the right answer is marked until you press Next
@@ -43,7 +43,7 @@ Open http://localhost:3000.
 
 ## Questions: Open Trivia DB
 
-`lib/opentdb.ts` calls `https://opentdb.com/api.php?amount=5&category=15&type=multiple&encode=url3986` from the browser:
+`lib/opentdb.ts` calls `https://opentdb.com/api.php?amount=10&category=15&difficulty=easy&type=multiple&encode=url3986` from the browser. Amount and difficulty are set by `QUESTIONS_PER_GAME` and `QUESTION_DIFFICULTY` in `data/videoGameQuestions.ts`.
 
 - **No repeats:** a session token (kept in `localStorage`, renewed after ~5 hours) stops the API serving the same question twice; when every question has been seen it resets the token.
 - **Rate limit:** the API allows one request per IP every 5 seconds. Requests are spaced to fit, and a rate-limited call is retried. It runs in the browser rather than on the server so each player uses their own allowance.

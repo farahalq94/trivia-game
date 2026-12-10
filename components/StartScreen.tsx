@@ -23,8 +23,8 @@ export function StartScreen({ gameName, category, questionCount, loading, onStar
         </h1>
         <p className="accent-inline app-start__tagline">Old games never die.</p>
         <p className="body app-start__intro">
-          {questionCount} questions, four answers each, fresh from a library of over a thousand. You see the right
-          answer after every pick, so nothing stays buried.
+          {questionCount} easy questions, four answers each, fresh from a library of hundreds. You see the right answer
+          after every pick, so nothing stays buried.
         </p>
         <button
           type="button"

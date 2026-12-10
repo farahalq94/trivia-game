@@ -98,10 +98,16 @@ async function resetToken(token: string, signal?: AbortSignal) {
 }
 
 /**
- * Fetch `amount` multiple-choice Video Games questions.
+ * Fetch `amount` multiple-choice Video Games questions, optionally of one
+ * difficulty. Equivalent to
+ * https://opentdb.com/api.php?amount=10&category=15&difficulty=easy&type=multiple
  * Throws TriviaApiError if the API can't supply them.
  */
-export async function fetchVideoGameQuestions(amount: number, signal?: AbortSignal): Promise<ApiQuestion[]> {
+export async function fetchVideoGameQuestions(
+  amount: number,
+  difficulty: Difficulty | null,
+  signal?: AbortSignal,
+): Promise<ApiQuestion[]> {
   let token = readStoredToken();
   // A first-time visitor gets questions straight away; the token (a second
   // request, 5s later under the rate limit) is fetched for the next game.
@@ -114,6 +120,7 @@ export async function fetchVideoGameQuestions(amount: number, signal?: AbortSign
     const params = new URLSearchParams({
       amount: String(amount),
       category: String(VIDEO_GAMES_CATEGORY_ID),
+      ...(difficulty ? { difficulty } : {}),
       type: "multiple",
       encode: "url3986",
     });

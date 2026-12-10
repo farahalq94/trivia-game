@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useRef } from "react";
-import { FALLBACK_QUESTIONS, QUESTIONS_PER_GAME, type TriviaQuestion } from "@/data/videoGameQuestions";
+import { FALLBACK_QUESTIONS, QUESTION_DIFFICULTY, QUESTIONS_PER_GAME, type TriviaQuestion } from "@/data/videoGameQuestions";
 import { fetchVideoGameQuestions } from "./opentdb";
 import { pickArt } from "./pickArt";
 
@@ -13,7 +13,7 @@ export type QuestionBatch = {
 
 async function loadBatch(signal: AbortSignal): Promise<QuestionBatch> {
   try {
-    const api = await fetchVideoGameQuestions(QUESTIONS_PER_GAME, signal);
+    const api = await fetchVideoGameQuestions(QUESTIONS_PER_GAME, QUESTION_DIFFICULTY, signal);
     const art = pickArt(api.map((q) => q.question));
     return { source: "api", questions: api.map((q, i) => ({ ...q, art: art[i] })) };
   } catch (err) {
