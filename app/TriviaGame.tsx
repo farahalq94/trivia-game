@@ -88,7 +88,7 @@ export default function TriviaGame() {
 
   if (phase === "done") {
     return (
-      <Stage aside={<GameArt model="trophy" label="3D trophy" />} verticalWord="Highscore">
+      <Stage aside={<GameArt model="trophy" label="3D trophy" />}>
         {topbar}
         <Progress results={results} label={`All ${total} questions answered`} />
         <ResultsPanel
@@ -122,7 +122,7 @@ export default function TriviaGame() {
   };
 
   return (
-    <Stage aside={<GameArt model={current.art.model} label={current.art.label} />} verticalWord={CATEGORY.verticalWord}>
+    <Stage aside={<GameArt model={current.art.model} label={current.art.label} />}>
       {topbar}
       <Progress results={results} label={`Question ${index + 1} of ${total}`} />
 

@@ -30,10 +30,9 @@
 .app-main { display: grid; gap: var(--space-6); min-width: 0; align-content: start; }
 .app-play { display: grid; gap: var(--space-6); }
 
-/* Right-edge round art with the outlined serif word behind it. */
+/* Right-edge round art. */
 .app-aside { position: relative; display: grid; align-items: center; min-height: 360px; }
-.app-aside .app-vertical { position: absolute; right: -8px; top: 50%; transform: translateY(-50%); z-index: 0; }
-.app-aside .art3d { position: relative; z-index: 1; height: 100%; min-height: 360px; }
+.app-aside .art3d { height: 100%; min-height: 360px; }
 
 /* ── 3D art ──────────────────────────────────────────────────────── */
 .art3d { margin: 0; display: grid; grid-template-rows: 1fr auto; gap: var(--space-2); justify-items: center; }
@@ -93,7 +92,6 @@
 .app-feedback__msg.is-correct b { color: var(--state-correct); }
 .app-feedback__msg.is-wrong b { color: var(--state-wrong); }
 
-.app-vertical { font-size: 64px; line-height: 1; user-select: none; pointer-events: none; }
 
 /* Results */
 .app-results { display: grid; gap: var(--space-6); justify-items: start; }
@@ -135,7 +133,6 @@
     border-radius: 0 0 var(--radius-md) var(--radius-md);
   }
   .app-aside .art3d__canvas, .app-aside .art3d__placeholder { min-height: 0; }
-  .app-vertical { display: none; }
   .app-start { grid-template-columns: 1fr; min-height: 0; gap: var(--space-4); }
   .app-start__art { height: 280px; order: -1; }
 }

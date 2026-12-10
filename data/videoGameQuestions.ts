@@ -20,7 +20,6 @@ export const CATEGORY = {
   name: "Video Games",
   label: "Entertainment · Video Games",
   accent: "var(--neon-magenta)",
-  verticalWord: "Pixels",
 };
 
 /**
