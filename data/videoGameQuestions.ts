@@ -12,7 +12,7 @@ export type TriviaQuestion = {
   art: Art;
 };
 
-export const GAME_NAME = "Respawn";
+export const GAME_NAME = "Arcade Quiz";
 export const QUESTIONS_PER_GAME = 5;
 export const POINTS_PER_CORRECT = 100;
 
@@ -20,7 +20,7 @@ export const CATEGORY = {
   name: "Video Games",
   label: "Entertainment · Video Games",
   accent: "var(--neon-magenta)",
-  verticalWord: "Arcade",
+  verticalWord: "Pixels",
 };
 
 /**
@@ -40,14 +40,14 @@ export const FALLBACK_QUESTIONS: TriviaQuestion[] = [
     answer: "4",
     wrong: ["3", "5", "6"],
     difficulty: "easy",
-    art: { model: "tetromino", label: "3D Tetris-style T block" },
+    art: { model: "tetromino", label: "3D aluminium T block" },
   },
   {
     question: "What year was the original Pong arcade game released?",
     answer: "1972",
     wrong: ["1980", "1965", "1977"],
     difficulty: "medium",
-    art: { model: "pong", label: "3D paddles and ball bouncing between them" },
+    art: { model: "crt", label: "3D retro CRT television playing Pong" },
   },
   {
     question: "Which genre is defined by players being the last one standing?",
@@ -61,6 +61,6 @@ export const FALLBACK_QUESTIONS: TriviaQuestion[] = [
     answer: "Non-player character",
     wrong: ["New Player Challenge", "Next power-up count", "Network play client"],
     difficulty: "easy",
-    art: { model: "npc", label: "3D blocky character with an exclamation mark above its head" },
+    art: { model: "joystick", label: "3D arcade joystick and buttons" },
   },
 ];

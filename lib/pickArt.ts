@@ -4,18 +4,18 @@ export type Art = { model: ModelName; label: string };
 
 const ART: Record<Exclude<ModelName, "trophy">, Art> = {
   controller: { model: "controller", label: "3D game controller" },
-  tetromino: { model: "tetromino", label: "3D Tetris-style T block" },
-  pong: { model: "pong", label: "3D paddles and ball bouncing between them" },
+  tetromino: { model: "tetromino", label: "3D aluminium T block" },
+  crt: { model: "crt", label: "3D retro CRT television playing Pong" },
   crown: { model: "crown", label: "3D jewelled crown" },
-  npc: { model: "npc", label: "3D blocky character with an exclamation mark above its head" },
+  joystick: { model: "joystick", label: "3D arcade joystick and buttons" },
 };
 
 /** Keyword hints, checked in order, for questions from the API. */
 const HINTS: [RegExp, keyof typeof ART][] = [
   [/tetris|block|puzzle|minecraft|lego|cube/i, "tetromino"],
-  [/pong|arcade|atari|ball|tennis|sport|fifa|racing|kart/i, "pong"],
+  [/pong|atari|television|\btv\b|screen|retro|80s|1970|1980|sport|fifa|tennis/i, "crt"],
   [/king|queen|crown|princess|prince|royal|win|champion|battle|zelda|kingdom|boss/i, "crown"],
-  [/character|npc|mario|link|sonic|hero|villain|voice|voiced|actor|protagonist|who /i, "npc"],
+  [/arcade|character|npc|mario|sonic|street fighter|fighting|hero|villain|voice|voiced|actor|protagonist|who /i, "joystick"],
   [/console|nintendo|playstation|xbox|sega|controller|released|company|developer|publisher/i, "controller"],
 ];
 

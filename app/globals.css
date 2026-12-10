@@ -77,7 +77,8 @@
   gap: var(--space-4);
 }
 
-.app-brand { font-size: 22px; line-height: 1; }
+.app-brand { font-size: 22px; line-height: 1; white-space: nowrap; }
+@media (max-width: 420px) { .app-brand { font-size: 17px; } }
 
 .app-progress-wrap { display: grid; gap: var(--space-2); }
 

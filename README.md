@@ -1,4 +1,4 @@
-# Respawn — Video Games Trivia
+# Arcade Quiz — Video Games Trivia
 
 **Live:** https://trivia-game-virid-ten.vercel.app
 
@@ -29,8 +29,8 @@ Open http://localhost:3000.
 | `app/TriviaGame.tsx` | Game state and screen flow (start → play → results) |
 | `components/StartScreen.tsx` | Title screen with the Start button |
 | `components/GameArt.tsx` | Lazy-loads the 3D scene (browser only) |
-| `components/three/Scene3D.tsx` | three.js scene: pedestal, lights, drag/tap/keyboard interaction |
-| `components/three/models.ts` | The 3D models: controller, Tetris block, Pong, crown, NPC, trophy |
+| `components/three/Scene3D.tsx` | three.js scene: display plinth, studio lights and shadows, drag/tap/keyboard interaction |
+| `components/three/models.ts` | The 3D models: controller, aluminium T block, CRT TV playing Pong, crown, arcade joystick, trophy |
 | `lib/shuffle.ts` | Answer shuffling that never repeats the last game's order |
 | `components/QuestionCard.tsx` | Category tag, counter, question and four answers |
 | `components/AnswerButton.tsx` | One answer tile with idle / correct / wrong / dimmed states |
@@ -49,6 +49,6 @@ Open http://localhost:3000.
 - **Rate limit:** the API allows one request per IP every 5 seconds. Requests are spaced to fit, and a rate-limited call is retried. It runs in the browser rather than on the server so each player uses their own allowance.
 - **Prefetching:** `lib/useQuestionSource.ts` loads the next game's questions while you play, so Start and Play again are usually instant.
 - **Fallback:** if the API can't be reached, the round uses the built-in questions in `data/videoGameQuestions.ts` and says so.
-- **3D art:** `lib/pickArt.ts` matches each question to a model by keyword (Tetris → block, Mario → character, …), otherwise rotates through them.
+- **3D art:** `lib/pickArt.ts` matches each question to a model by keyword (Tetris → block, Pong → CRT TV, Mario → joystick, …), otherwise rotates through them.
 
 Questions from Open Trivia DB are licensed [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/); the game credits them on the start and results screens.

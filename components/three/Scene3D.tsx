@@ -11,9 +11,12 @@ export type Scene3DProps = {
   label: string;
 };
 
+const PLINTH_TOP = -1.25;
+
 /**
- * One interactive 3D model on a glass pedestal.
- * Drag (or arrow keys) to spin it; tap (or Enter / Space) to make it react.
+ * One realistic 3D object on a black display plinth, lit like a product
+ * shot. It turns slowly; drag (or arrow keys) to spin it, tap (or Enter /
+ * Space) to make it do its thing.
  */
 export default function Scene3D({ model, label }: Scene3DProps) {
   const hostRef = useRef<HTMLDivElement>(null);
@@ -28,127 +31,109 @@ export default function Scene3D({ model, label }: Scene3DProps) {
     renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
     renderer.setClearColor(0x000000, 0);
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
-    renderer.toneMappingExposure = 1.1;
+    renderer.toneMappingExposure = 0.95;
+    renderer.shadowMap.enabled = true;
+    renderer.shadowMap.type = THREE.PCFSoftShadowMap;
     host.appendChild(renderer.domElement);
-    renderer.domElement.style.display = "block";
+    const canvas = renderer.domElement;
+    canvas.style.display = "block";
 
     const scene = new THREE.Scene();
+    // Studio reflections: a soft room, kept low so the scene stays moody.
     const pmrem = new THREE.PMREMGenerator(renderer);
     const room = new RoomEnvironment();
-    const envMap = pmrem.fromScene(room, 0.04).texture;
+    const envMap = pmrem.fromScene(room, 0.03).texture;
     scene.environment = envMap;
+    scene.environmentIntensity = 0.5;
 
-    const camera = new THREE.PerspectiveCamera(32, 1, 0.1, 100);
-    camera.position.set(0, 0.9, 8.2);
-    camera.lookAt(0, -0.35, 0);
+    const camera = new THREE.PerspectiveCamera(28, 1, 0.1, 100);
 
-    // Neon rim lights from the Relic palette.
-    const magenta = new THREE.PointLight(0xff4fd8, 40, 20);
-    magenta.position.set(-3.5, 2.5, 3);
-    const blue = new THREE.PointLight(0x4d7dff, 40, 20);
-    blue.position.set(3.5, -0.5, 3);
-    const key = new THREE.DirectionalLight(0xffffff, 1.2);
-    key.position.set(-2, 4, 5);
-    scene.add(new THREE.AmbientLight(0xb7a2e0, 0.4), magenta, blue, key);
+    // ── Lights: warm key with soft shadows, cool fill, neon rims ──────
+    const key = new THREE.DirectionalLight(0xfff1e0, 3.2);
+    key.position.set(-5, 4, 3.5);
+    key.castShadow = true;
+    key.shadow.mapSize.set(1024, 1024);
+    key.shadow.camera.left = -3;
+    key.shadow.camera.right = 3;
+    key.shadow.camera.top = 3;
+    key.shadow.camera.bottom = -3;
+    key.shadow.camera.near = 1;
+    key.shadow.camera.far = 20;
+    key.shadow.radius = 6;
+    key.shadow.bias = -0.0004;
+    key.shadow.normalBias = 0.02;
+    const fill = new THREE.HemisphereLight(0xb7a2e0, 0x0b0612, 0.45);
+    const rimMagenta = new THREE.SpotLight(0xff4fd8, 90, 20, Math.PI / 5, 0.6, 1.5);
+    rimMagenta.position.set(-4, 3, -3.5);
+    const rimBlue = new THREE.SpotLight(0x4d7dff, 90, 20, Math.PI / 5, 0.6, 1.5);
+    rimBlue.position.set(4, 2.5, -3.5);
+    scene.add(key, fill, rimMagenta, rimBlue);
 
-    // Glass pedestal with a violet glow ring.
-    const pedestal = new THREE.Group();
-    pedestal.add(
-      new THREE.Mesh(
-        new THREE.CylinderGeometry(1.45, 1.6, 0.28, 64),
-        new THREE.MeshPhysicalMaterial({
-          color: 0x140b22,
-          metalness: 0.6,
-          roughness: 0.3,
-          clearcoat: 0.4,
-          emissive: 0x2b1c48,
-          emissiveIntensity: 0.5,
-          envMapIntensity: 0.12,
-        }),
-      ),
+    // ── Display plinth: black lacquer with a thin underglow ───────────
+    const plinth = new THREE.Group();
+    const lacquer = new THREE.MeshPhysicalMaterial({ color: 0x08070b, roughness: 0.45, clearcoat: 0.6, clearcoatRoughness: 0.25, envMapIntensity: 0.25 });
+    const base = new THREE.Mesh(new THREE.CylinderGeometry(1.75, 1.8, 0.22, 96), lacquer);
+    base.position.y = PLINTH_TOP - 0.11;
+    base.receiveShadow = true;
+    plinth.add(base);
+    const glowRing = new THREE.Mesh(
+      new THREE.TorusGeometry(1.79, 0.012, 8, 128),
+      new THREE.MeshBasicMaterial({ color: 0xa875ff, transparent: true, opacity: 0.55 }),
     );
-    // Dark glass top with a soft violet glow where the model's light falls.
-    const glowCanvas = document.createElement("canvas");
-    glowCanvas.width = glowCanvas.height = 256;
-    const ctx = glowCanvas.getContext("2d")!;
-    const grad = ctx.createRadialGradient(128, 128, 0, 128, 128, 128);
-    grad.addColorStop(0, "#5a3f8f");
-    grad.addColorStop(0.55, "#2b1c48");
-    grad.addColorStop(1, "#140b22");
-    ctx.fillStyle = grad;
-    ctx.fillRect(0, 0, 256, 256);
-    const glowTexture = new THREE.CanvasTexture(glowCanvas);
-    glowTexture.colorSpace = THREE.SRGBColorSpace;
-    const top = new THREE.Mesh(new THREE.CircleGeometry(1.45, 64), new THREE.MeshBasicMaterial({ map: glowTexture }));
-    top.rotation.x = -Math.PI / 2;
-    top.position.y = 0.142;
-    pedestal.add(top);
+    glowRing.rotation.x = Math.PI / 2;
+    glowRing.position.y = PLINTH_TOP - 0.22;
+    plinth.add(glowRing);
+    scene.add(plinth);
+    rimMagenta.target = base;
+    rimBlue.target = base;
 
-    const ring = new THREE.Mesh(
-      new THREE.TorusGeometry(1.47, 0.025, 12, 96),
-      new THREE.MeshBasicMaterial({ color: 0xa875ff }),
-    );
-    ring.rotation.x = Math.PI / 2;
-    ring.position.y = 0.14;
-    pedestal.add(ring);
-    const PEDESTAL_TOP = -1.45;
-    pedestal.position.y = PEDESTAL_TOP - 0.14;
-    scene.add(pedestal);
-
+    // ── The object ────────────────────────────────────────────────────
     const built = buildModel(model);
-    // Seat the model just above the pedestal, whatever its height.
-    const baseY = PEDESTAL_TOP + 0.3 + built.height / 2;
-    const spinner = new THREE.Group(); // user rotation
-    const floater = new THREE.Group(); // bob + hop
-    spinner.add(built.group);
-    floater.add(spinner);
-    scene.add(floater);
+    const turntable = new THREE.Group();
+    turntable.position.y = PLINTH_TOP;
+    turntable.add(built.group);
+    scene.add(turntable);
+    key.target = turntable;
 
-    // ── Interaction state ──────────────────────────────────────────
-    let rotY = -0.5;
-    let rotX = 0;
+    const lookY = PLINTH_TOP + built.height * 0.45;
+    const frame = (aspect: number) => {
+      const narrow = aspect < 0.9 ? 1 / Math.max(aspect, 0.55) * 0.9 : 1;
+      const dist = 9.4 * narrow;
+      camera.position.set(0, lookY + dist * 0.2, dist);
+      camera.lookAt(0, lookY, 0);
+    };
+
+    // ── Interaction ───────────────────────────────────────────────────
+    let rotY = -0.45;
     let velY = 0;
-    let tiltX = 0;
     let tiltY = 0;
     let dragging = false;
     let moved = 0;
     let lastX = 0;
-    let lastY = 0;
     let hovered = false;
-    let hop = 0; // 1 → 0 after a tap
-    let scale = 1;
 
-    const canvas = renderer.domElement;
     canvas.style.touchAction = "pan-y";
     canvas.style.cursor = "grab";
 
-    const tap = () => {
-      hop = 1;
-      built.onTap?.();
-    };
+    const tap = () => built.onTap?.();
 
     const onDown = (e: PointerEvent) => {
       dragging = true;
       moved = 0;
       lastX = e.clientX;
-      lastY = e.clientY;
       canvas.setPointerCapture(e.pointerId);
       canvas.style.cursor = "grabbing";
     };
     const onMove = (e: PointerEvent) => {
-      const rect = canvas.getBoundingClientRect();
       if (dragging) {
         const dx = e.clientX - lastX;
-        const dy = e.clientY - lastY;
-        moved += Math.abs(dx) + Math.abs(dy);
-        rotY += dx * 0.012;
-        rotX = THREE.MathUtils.clamp(rotX + dy * 0.008, -0.7, 0.7);
-        velY = dx * 0.012;
+        moved += Math.abs(dx);
+        rotY += dx * 0.01;
+        velY = dx * 0.01;
         lastX = e.clientX;
-        lastY = e.clientY;
       } else {
-        tiltY = ((e.clientX - rect.left) / rect.width - 0.5) * 0.5;
-        tiltX = ((e.clientY - rect.top) / rect.height - 0.5) * 0.3;
+        const rect = canvas.getBoundingClientRect();
+        tiltY = ((e.clientX - rect.left) / rect.width - 0.5) * 0.25;
       }
     };
     const onUp = (e: PointerEvent) => {
@@ -165,12 +150,11 @@ export default function Scene3D({ model, label }: Scene3DProps) {
     const onEnter = () => (hovered = true);
     const onLeave = () => {
       hovered = false;
-      tiltX = 0;
       tiltY = 0;
     };
     const onKey = (e: KeyboardEvent) => {
-      if (e.key === "ArrowLeft") velY = -0.12;
-      else if (e.key === "ArrowRight") velY = 0.12;
+      if (e.key === "ArrowLeft") velY = -0.1;
+      else if (e.key === "ArrowRight") velY = 0.1;
       else if (e.key === "Enter" || e.key === " ") tap();
       else return;
       e.preventDefault();
@@ -184,7 +168,7 @@ export default function Scene3D({ model, label }: Scene3DProps) {
     canvas.addEventListener("pointerleave", onLeave);
     host.addEventListener("keydown", onKey);
 
-    // ── Size & visibility ──────────────────────────────────────────
+    // ── Size & visibility ─────────────────────────────────────────────
     const resize = () => {
       const w = host.clientWidth;
       const h = host.clientHeight;
@@ -193,8 +177,7 @@ export default function Scene3D({ model, label }: Scene3DProps) {
       canvas.style.width = "100%";
       canvas.style.height = "100%";
       camera.aspect = w / h;
-      // Keep the whole model in view in narrow boxes.
-      camera.position.z = w / h < 0.9 ? 8.2 / Math.max(w / h, 0.55) * 0.9 : 8.2;
+      frame(w / h);
       camera.updateProjectionMatrix();
     };
     const ro = new ResizeObserver(resize);
@@ -205,10 +188,12 @@ export default function Scene3D({ model, label }: Scene3DProps) {
     const io = new IntersectionObserver(([entry]) => (visible = entry.isIntersecting));
     io.observe(host);
 
-    // ── Loop ───────────────────────────────────────────────────────
+    // ── Loop ──────────────────────────────────────────────────────────
     const timer = new THREE.Timer();
     timer.connect(document); // pauses time while the tab is hidden
     let raf = 0;
+    let shownTilt = 0;
+    let ringGlow = 0.55;
     const loop = (now?: number) => {
       raf = requestAnimationFrame(loop);
       timer.update(now);
@@ -218,21 +203,15 @@ export default function Scene3D({ model, label }: Scene3DProps) {
 
       if (!dragging) {
         rotY += velY;
-        velY *= Math.pow(0.04, dt);
-        if (!reduceMotion && Math.abs(velY) < 0.004) rotY += dt * 0.45;
-        rotX += (0 - rotX) * Math.min(1, dt * 2);
+        velY *= Math.pow(0.05, dt);
+        // A slow museum turntable.
+        if (!reduceMotion && Math.abs(velY) < 0.003) rotY += dt * 0.22;
       }
+      shownTilt += (tiltY - shownTilt) * Math.min(1, dt * 4);
+      turntable.rotation.y = rotY + shownTilt;
 
-      hop = Math.max(0, hop - dt * 1.6);
-      const hopY = reduceMotion ? 0 : Math.sin(hop * Math.PI) * 0.7;
-      const hopSpin = reduceMotion ? 0 : (1 - hop) * Math.PI * 2 * (hop > 0 ? 1 : 0);
-
-      spinner.rotation.set(rotX + tiltX, rotY + tiltY + hopSpin, 0);
-      floater.position.y = baseY + (reduceMotion ? 0 : Math.sin(t * 1.4) * 0.08) + hopY;
-
-      scale += ((hovered ? 1.06 : 1) - scale) * Math.min(1, dt * 8);
-      floater.scale.setScalar(scale);
-      (ring.material as THREE.MeshBasicMaterial).color.setHex(hovered || dragging ? 0xff4fd8 : 0xa875ff);
+      ringGlow += ((hovered || dragging ? 1 : 0.55) - ringGlow) * Math.min(1, dt * 6);
+      (glowRing.material as THREE.MeshBasicMaterial).opacity = ringGlow;
 
       built.update?.(t, dt);
       renderer.render(scene, camera);
@@ -255,10 +234,13 @@ export default function Scene3D({ model, label }: Scene3DProps) {
         if (obj instanceof THREE.Mesh) {
           obj.geometry.dispose();
           const mats = Array.isArray(obj.material) ? obj.material : [obj.material];
-          mats.forEach((m) => m.dispose());
+          mats.forEach((m) => {
+            (m as THREE.MeshStandardMaterial).map?.dispose();
+            (m as THREE.MeshStandardMaterial).emissiveMap?.dispose();
+            m.dispose();
+          });
         }
       });
-      glowTexture.dispose();
       envMap.dispose();
       pmrem.dispose();
       room.dispose?.();
@@ -273,7 +255,7 @@ export default function Scene3D({ model, label }: Scene3DProps) {
       ref={hostRef}
       className="art3d__canvas"
       role="img"
-      aria-label={`${label}. Drag or use arrow keys to spin it, press Enter to make it move.`}
+      aria-label={`${label}. Drag or use arrow keys to turn it, press Enter to use it.`}
       tabIndex={0}
     />
   );

@@ -18,12 +18,12 @@ type GameArtProps = {
   className?: string;
 };
 
-/** Interactive 3D round art: an iridescent model on a glass pedestal. */
+/** Interactive 3D round art: a realistic object on a display plinth. */
 export function GameArt({ model, label, hint = true, className = "" }: GameArtProps) {
   return (
     <figure className={`art3d ${className}`}>
       <Scene3D model={model} label={label} />
-      {hint && <figcaption className="rl-label art3d__hint">Drag to spin · tap it</figcaption>}
+      {hint && <figcaption className="rl-label art3d__hint">Drag to turn · tap to use</figcaption>}
     </figure>
   );
 }
