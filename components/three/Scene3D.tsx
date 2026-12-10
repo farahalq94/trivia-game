@@ -206,12 +206,14 @@ export default function Scene3D({ model, label }: Scene3DProps) {
     io.observe(host);
 
     // ── Loop ───────────────────────────────────────────────────────
-    const clock = new THREE.Clock();
+    const timer = new THREE.Timer();
+    timer.connect(document); // pauses time while the tab is hidden
     let raf = 0;
-    const loop = () => {
+    const loop = (now?: number) => {
       raf = requestAnimationFrame(loop);
-      const dt = Math.min(clock.getDelta(), 0.05);
-      const t = clock.elapsedTime;
+      timer.update(now);
+      const dt = Math.min(timer.getDelta(), 0.05);
+      const t = timer.getElapsed();
       if (!visible || document.hidden) return;
 
       if (!dragging) {
@@ -239,6 +241,7 @@ export default function Scene3D({ model, label }: Scene3DProps) {
 
     return () => {
       cancelAnimationFrame(raf);
+      timer.dispose();
       ro.disconnect();
       io.disconnect();
       canvas.removeEventListener("pointerdown", onDown);

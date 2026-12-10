@@ -58,6 +58,8 @@ async function getJson<T>(url: string, signal?: AbortSignal): Promise<T> {
   if (wait > 0) await sleep(wait);
   lastRequestAt = Date.now();
   const res = await fetch(url, { signal, cache: "no-store" });
+  // Rate-limited calls come back as HTTP 429; treat them like response code 5.
+  if (res.status === 429) return { response_code: Code.RateLimit, results: [] } as T;
   if (!res.ok) throw new TriviaApiError(`Open Trivia DB answered ${res.status}`);
   return res.json() as Promise<T>;
 }
@@ -83,8 +85,12 @@ function storeToken(token: string | null) {
 }
 
 async function requestToken(signal?: AbortSignal): Promise<string | null> {
-  const data = await getJson<{ response_code: number; token?: string }>(`${BASE}/api_token.php?command=request`, signal);
-  return data.response_code === Code.Success && data.token ? data.token : null;
+  for (let attempt = 0; attempt < 2; attempt++) {
+    const data = await getJson<{ response_code: number; token?: string }>(`${BASE}/api_token.php?command=request`, signal);
+    if (data.response_code === Code.Success && data.token) return data.token;
+    if (data.response_code !== Code.RateLimit) return null;
+  }
+  return null;
 }
 
 async function resetToken(token: string, signal?: AbortSignal) {
@@ -104,7 +110,7 @@ export async function fetchVideoGameQuestions(amount: number, signal?: AbortSign
     storeToken(token);
   }
 
-  for (let attempt = 0; attempt < 4; attempt++) {
+  for (let attempt = 0; attempt < 5; attempt++) {
     const params = new URLSearchParams({
       amount: String(amount),
       category: String(VIDEO_GAMES_CATEGORY_ID),

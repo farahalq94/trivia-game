@@ -32,7 +32,8 @@ function iridescent(color: number, glow = 0.08) {
     clearcoatRoughness: 0.08,
     iridescence: 1,
     iridescenceIOR: 1.6,
-    iridescenceThicknessRange: [180, 820],
+    iridescenceThicknessMinimum: 180,
+    iridescenceThicknessMaximum: 820,
     emissive: color,
     emissiveIntensity: glow,
   });
