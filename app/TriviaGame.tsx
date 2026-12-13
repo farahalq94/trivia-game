@@ -1,6 +1,7 @@
 "use client";
 
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
+import { AiStatus } from "@/components/AiStatus";
 import { Button } from "@/components/Button";
 import { GameArt } from "@/components/GameArt";
 import { Progress, type RoundResult } from "@/components/Progress";
@@ -10,11 +11,13 @@ import { ScoreChip } from "@/components/ScoreChip";
 import { Stage } from "@/components/Stage";
 import { StartScreen } from "@/components/StartScreen";
 import { CATEGORY, GAME_NAME, POINTS_PER_CORRECT, QUESTIONS_PER_GAME, type TriviaQuestion } from "@/data/videoGameQuestions";
-import { shuffleUnlike } from "@/lib/shuffle";
+import { AiQuizError, fetchAiQuestions } from "@/lib/aiSource";
+import { answerSlots, shuffle, shuffleUnlike } from "@/lib/shuffle";
 import { usePlayerName } from "@/lib/usePlayerName";
 import { useQuestionSource, type QuestionBatch } from "@/lib/useQuestionSource";
 
-type Phase = "start" | "playing" | "done";
+type Phase = "start" | "ai-loading" | "ai-error" | "playing" | "done";
+type Source = QuestionBatch["source"] | "ai";
 type RoundQuestion = TriviaQuestion & { options: string[]; correctIndex: number };
 
 const DIFFICULTY_LABEL = { easy: "Easy", medium: "Medium", hard: "Hard" } as const;
@@ -25,7 +28,11 @@ export default function TriviaGame() {
   const player = playerName.trim() || "Player 1";
   const [phase, setPhase] = useState<Phase>("start");
   const [loading, setLoading] = useState(false);
-  const [source, setSource] = useState<QuestionBatch["source"]>("api");
+  const [source, setSource] = useState<Source>("api");
+  const [topic, setTopic] = useState("");
+  const [aiError, setAiError] = useState<{ message: string; status: number | null }>({ message: "", status: null });
+  const aiRequest = useRef<AbortController | null>(null);
+  useEffect(() => () => aiRequest.current?.abort(), []);
   const [round, setRound] = useState<RoundQuestion[]>([]);
   const [index, setIndex] = useState(0);
   // answers[i] = option index the player picked for question i
@@ -42,12 +49,50 @@ export default function TriviaGame() {
       lastOrders.current.set(q.question, options);
       return { ...q, options, correctIndex: options.indexOf(q.answer) };
     });
-    setSource(batch.source);
-    setRound(next);
+    beginRound(batch.source, next);
+    setLoading(false);
+  };
+
+  const beginRound = (from: Source, questions: RoundQuestion[]) => {
+    setSource(from);
+    setRound(questions);
     setIndex(0);
     setAnswers([]);
     setPhase("playing");
-    setLoading(false);
+  };
+
+  /** AI mode: ask the server for 5 questions about `about`. */
+  const startAi = async (about: string) => {
+    aiRequest.current?.abort();
+    const controller = new AbortController();
+    aiRequest.current = controller;
+    setTopic(about);
+    setPhase("ai-loading");
+    try {
+      const questions = await fetchAiQuestions(about, controller.signal);
+      // The right answer lands in a different place on each question.
+      const slots = answerSlots(questions.length);
+      const next = questions.map((q, i) => {
+        const options = shuffle(q.wrong);
+        options.splice(slots[i], 0, q.answer);
+        return { ...q, options, correctIndex: slots[i] };
+      });
+      if (controller.signal.aborted) return;
+      beginRound("ai", next);
+    } catch (err) {
+      if (controller.signal.aborted) return;
+      setAiError(
+        err instanceof AiQuizError
+          ? { message: err.message, status: err.status }
+          : { message: "Something unexpected went wrong.", status: null },
+      );
+      setPhase("ai-error");
+    }
+  };
+
+  const backToStart = () => {
+    aiRequest.current?.abort();
+    setPhase("start");
   };
 
   const total = round.length || QUESTIONS_PER_GAME;
@@ -75,11 +120,33 @@ export default function TriviaGame() {
           onPlayerNameChange={setPlayerName}
           loading={loading}
           onStart={startGame}
+          onAiStart={startAi}
+          initialTopic={topic}
         />
       </Stage>
     );
   }
 
+  if (phase === "ai-loading" || phase === "ai-error") {
+    return (
+      <Stage aside={<GameArt model="crt" label="3D retro CRT television" hint={false} />}>
+        {phase === "ai-loading" ? (
+          <AiStatus state="loading" topic={topic} onBack={backToStart} />
+        ) : (
+          <AiStatus
+            state="error"
+            topic={topic}
+            message={aiError.message}
+            status={aiError.status}
+            onRetry={() => startAi(topic)}
+            onBack={backToStart}
+          />
+        )}
+      </Stage>
+    );
+  }
+
+  const isAi = source === "ai";
   const topbar = (
     <header className="app-topbar">
       <span className="rl-chrome app-brand">{GAME_NAME}</span>
@@ -99,13 +166,14 @@ export default function TriviaGame() {
         <Progress results={results} label={`All ${total} questions answered`} />
         <ResultsPanel
           player={player}
-          category={CATEGORY.name}
+          category={isAi ? topic : CATEGORY.name}
           score={score}
           correct={correctCount}
           total={total}
           source={source}
           loading={loading}
-          onPlayAgain={startGame}
+          onPlayAgain={isAi ? () => startAi(topic) : startGame}
+          onMenu={backToStart}
         />
       </Stage>
     );
@@ -116,7 +184,11 @@ export default function TriviaGame() {
   const revealed = picked !== null;
   const gotIt = revealed && picked === current.correctIndex;
   const isLast = index === total - 1;
-  const tag = current.difficulty ? `${CATEGORY.label} · ${DIFFICULTY_LABEL[current.difficulty]}` : CATEGORY.label;
+  const tag = isAi
+    ? `AI mode · ${topic}`
+    : current.difficulty
+      ? `${CATEGORY.label} · ${DIFFICULTY_LABEL[current.difficulty]}`
+      : CATEGORY.label;
 
   const pick = (i: number) => {
     if (revealed) return;
@@ -136,7 +208,7 @@ export default function TriviaGame() {
       <div key={index} className="app-enter app-play">
         <QuestionCard
           category={tag}
-          accent={CATEGORY.accent}
+          accent={isAi ? "var(--neon-violet)" : CATEGORY.accent}
           question={current.question}
           options={current.options}
           correctIndex={current.correctIndex}

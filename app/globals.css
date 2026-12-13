@@ -74,6 +74,27 @@
 .app-name__field:focus-within { outline: 2px solid var(--focus-ring); outline-offset: 3px; }
 .app-name .rl-field-hint { margin-top: 0; }
 
+/* AI mode: topic box on the start page */
+.app-ai { display: grid; gap: var(--space-2); width: 100%; max-width: 460px; padding-top: var(--space-4); border-top: 1px solid var(--line-soft); }
+.app-ai__label { color: var(--ink-muted); }
+.app-ai__field input { height: 100%; padding: 0; }
+.app-ai__field input:focus-visible, .app-ai__field button:focus-visible { outline: none; }
+.app-ai__field:focus-within { outline: 2px solid var(--focus-ring); outline-offset: 3px; }
+.app-ai__field button { color: var(--neon-violet); white-space: nowrap; }
+.app-ai__field button:disabled { cursor: progress; opacity: .6; }
+.app-ai .rl-field-hint { margin-top: 0; }
+
+/* AI mode: waiting and error screens */
+.app-ai-status { display: grid; gap: var(--space-6); justify-items: start; min-height: 360px; align-content: center; }
+.app-ai-status__title { font-size: 56px; line-height: 0.95; margin: 0; }
+.app-ai-status__line { margin: 0; color: var(--ink-muted); max-width: 44ch; }
+.app-ai-status__actions { display: flex; gap: var(--space-3); flex-wrap: wrap; }
+.app-ai-status__code { margin: 0; color: var(--ink-muted); font-size: 12px; opacity: .8; }
+.app-dots::after { content: "…"; display: inline-block; animation: app-blink 1.2s steps(1) infinite; }
+@keyframes app-blink { 50% { opacity: .25; } }
+@media (max-width: 600px) { .app-ai-status__title { font-size: 36px; } }
+@media (prefers-reduced-motion: reduce) { .app-dots::after { animation: none; } }
+
 /* Player name inside the score chip */
 .app-score__player { max-width: 14ch; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--ink); }
 .app-start__art { height: 440px; }
@@ -114,6 +135,7 @@
 .app-results__headline { font-size: 56px; line-height: 0.95; margin: 0; }
 .app-results__score { display: flex; align-items: baseline; gap: var(--space-3); }
 .app-results__score .numeral { font-size: 88px; font-variant-numeric: tabular-nums; }
+.app-results__actions { display: flex; gap: var(--space-3); flex-wrap: wrap; }
 .app-results__line { margin: 0; color: var(--ink-muted); max-width: 40ch; }
 
 .sr-only {

@@ -8,10 +8,12 @@ type ResultsPanelProps = {
   correct: number;
   total: number;
   /** Where this round's questions came from. */
-  source: "api" | "fallback";
+  source: "api" | "fallback" | "ai";
   /** True while the next round's questions are still loading. */
   loading: boolean;
   onPlayAgain: () => void;
+  /** Back to the start page (to switch mode or topic). */
+  onMenu: () => void;
 };
 
 function verdict(correct: number, total: number) {
@@ -22,7 +24,7 @@ function verdict(correct: number, total: number) {
 }
 
 /** End-of-round screen: final score and a Play again button. */
-export function ResultsPanel({ player, category, score, correct, total, source, loading, onPlayAgain }: ResultsPanelProps) {
+export function ResultsPanel({ player, category, score, correct, total, source, loading, onPlayAgain, onMenu }: ResultsPanelProps) {
   return (
     <section className="app-results app-enter" aria-labelledby="results-title">
       <div className="rl-label">
@@ -38,9 +40,14 @@ export function ResultsPanel({ player, category, score, correct, total, source, 
         </span>
       </div>
       <p className="body app-results__line">{verdict(correct, total)}</p>
-      <Button onClick={onPlayAgain} autoFocus disabled={loading} aria-busy={loading}>
-        {loading ? "Loading…" : "Play again"}
-      </Button>
+      <div className="app-results__actions">
+        <Button onClick={onPlayAgain} autoFocus disabled={loading} aria-busy={loading}>
+          {loading ? "Loading…" : source === "ai" ? "New questions, same topic" : "Play again"}
+        </Button>
+        <Button variant="secondary" onClick={onMenu}>
+          {source === "ai" ? "New topic" : "Main menu"}
+        </Button>
+      </div>
       <Attribution source={source} />
     </section>
   );
