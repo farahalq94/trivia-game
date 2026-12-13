@@ -10,12 +10,19 @@ import { AI_QUESTIONS_PER_GAME, SYSTEM_PROMPT, cleanTopic, parseAiReply, userPro
  */
 
 const OPENROUTER_URL = "https://openrouter.ai/api/v1/chat/completions";
-const DEFAULT_MODEL = "google/gemma-4-31b-it:free";
-const TIMEOUT_MS = 60_000;
-const ATTEMPTS = 2;
+/**
+ * Free models to try, in order. Free models are often busy (HTTP 429), so
+ * a busy, failing or messy one hands over to the next. Set OPENROUTER_MODEL
+ * in .env.local to put your own choice first.
+ */
+const FREE_MODELS = [
+  "nvidia/nemotron-3.5-lightning:free",
+  "nvidia/nemotron-3.5-super-vl:free",
+  "google/gemma-4-31b-it:free",
+];
+const TIMEOUT_MS = 45_000;
 
 const fail = (status: number, error: string) => Response.json({ error }, { status });
-const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
 
 type Attempt = { ok: true; reply: string } | { ok: false; status: number; error: string };
 
@@ -68,21 +75,25 @@ export async function POST(request: Request) {
 
   const key = process.env.OPENROUTER_API_KEY?.trim();
   if (!key) return fail(500, "The AI key is missing. Add OPENROUTER_API_KEY to .env.local.");
-  const model = process.env.OPENROUTER_MODEL?.trim() || DEFAULT_MODEL;
+  const own = process.env.OPENROUTER_MODEL?.trim();
+  const models = own ? [own, ...FREE_MODELS.filter((m) => m !== own)] : FREE_MODELS;
 
   let last: { status: number; error: string } = { status: 502, error: "The AI's answer couldn't be read." };
-  for (let attempt = 0; attempt < ATTEMPTS; attempt++) {
+  for (const model of models) {
+    const started = Date.now();
     const result = await askModel(key, model, topic);
+    const took = `${((Date.now() - started) / 1000).toFixed(1)}s`;
     if (result.ok) {
       const questions = parseAiReply(result.reply);
+      console.log(`[ai-quiz] ${model}: ${questions ? "ok" : "messy reply"} in ${took}`);
       if (questions?.length === AI_QUESTIONS_PER_GAME) return Response.json({ questions });
       last = { status: 502, error: "The AI's answer came back jumbled." };
-      continue; // a messy reply: ask once more
+      continue; // a messy reply: ask the next model
     }
+    console.log(`[ai-quiz] ${model}: HTTP ${result.status} in ${took}`);
     last = result;
-    // Only a busy model or a timeout is worth one more try.
-    if (![429, 502, 503, 504].includes(result.status)) break;
-    if (result.status === 429) await sleep(2000);
+    // A bad key or no credit won't get better with another model.
+    if (result.status === 401 || result.status === 402) break;
   }
   return fail(last.status, last.error);
 }
